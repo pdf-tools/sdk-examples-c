@@ -150,7 +150,8 @@ int _tmain(int argc, TCHAR* argv[])
 
     // Sign the input document
     pSigner = PdfToolsSign_Signer_New();
-    pOutDoc = PdfToolsSign_Signer_Sign(pSigner, pInDoc, pSignatureConfiguration, &outDesc, NULL);
+    pOutDoc = PdfToolsSign_Signer_Sign(pSigner, pInDoc, (TPdfToolsSign_SignatureConfiguration*)pSignatureConfiguration,
+                                       &outDesc, NULL);
     GOTO_CLEANUP_IF_NULL_PRINT_ERROR(pOutDoc, _T("The processing has failed. (ErrorCode: 0x%08x).\n"),
                                      PdfTools_GetLastError());
 

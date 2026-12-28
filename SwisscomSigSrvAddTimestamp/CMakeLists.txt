@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 project(pdftoolsswisscomsigsrvaddtimestamp_sample LANGUAGES C)
 
 set(PDFTOOLS_SDK_URL
-    "https://pdftools-public-downloads-production.s3.eu-west-1.amazonaws.com/productkits/PDFSDK/1.20.0/PdfToolsSDK_C-1.20.0.zip"
+    "https://pdftools-public-downloads-production.s3.eu-west-1.amazonaws.com/productkits/PDFSDK/1.23.0/PdfToolsSDK_C-1.23.0.zip"
     CACHE STRING "URL to the PdfTools SDK archive (.zip)")
 
 set(SDK_DIR     "${CMAKE_BINARY_DIR}/pdftools_sdk")
@@ -78,11 +78,12 @@ if(WIN32)
         set(PLATFORM_DIR win-x86)
     endif()
 
-    set(PRODUCT_LIB ${SDK_ROOT}/lib/${PLATFORM_DIR}/PdfToolsSdk.dll)
+    # The library depends on further DLLs that ship in the same folder.
+    file(GLOB PRODUCT_DLLS "${SDK_ROOT}/lib/${PLATFORM_DIR}/*.dll")
     set(API_LIB ${SDK_ROOT}/lib/${PLATFORM_DIR}/PdfToolsSdk.lib)
     add_custom_command(TARGET pdftoolsswisscomsigsrvaddtimestamp POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${PRODUCT_LIB}"
+        ${PRODUCT_DLLS}
         "$<TARGET_FILE_DIR:pdftoolsswisscomsigsrvaddtimestamp>")
 elseif(APPLE)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64")
@@ -102,4 +103,8 @@ elseif(UNIX)
 endif()
 
 target_link_libraries(pdftoolsswisscomsigsrvaddtimestamp ${API_LIB})
+if(UNIX)
+    # Math functions such as floor and atan2 need libm on Linux.
+    target_link_libraries(pdftoolsswisscomsigsrvaddtimestamp m)
+endif()
 target_include_directories(pdftoolsswisscomsigsrvaddtimestamp PUBLIC ${SDK_ROOT}/include)
